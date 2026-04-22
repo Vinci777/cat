@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你是哪种小猫？🐱</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:      #faf9f7;
+      --bg2:     #f0ece4;
+      --card:    #ffffff;
+      --border:  #e0d8cc;
+      --border2: #c8bfb0;
+      --accent:  #ff7043;
+      --accent2: #ff9a76;
+      --text:    #2d2a24;
+      --muted:   #7a7268;
+      --sub:     #a09890;
+      --pixel:   3px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans SC', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* ── header ── */
+    .site-header { text-align: center; padding: 24px 0 16px; }
+    .site-tag {
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--accent);
+      background: #fff3ef;
+      border: 2px solid var(--accent2);
+      padding: 5px 12px;
+      margin-bottom: 16px;
+    }
+    .site-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(13px, 3.5vw, 20px);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .site-title span { color: var(--accent); }
+    .site-sub { margin-top: 10px; font-size: 13px; color: var(--sub); letter-spacing: 2px; }
+
+    /* ── cat parade ── */
+    .cat-parade {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 20px 0 24px;
+      border-bottom: 2px dashed var(--border);
+      margin-bottom: 28px;
+    }
+    .parade-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .parade-item canvas {
+      image-rendering: pixelated;
+      width: 48px; height: 48px;
+      transition: transform .2s;
+      cursor: default;
+    }
+    .parade-item canvas:hover { transform: translateY(-4px); }
+    .parade-name { font-family: 'Press Start 2P', monospace; font-size: 5px; color: var(--sub); }
+
+    /* ── progress ── */
+    .progress-wrap { margin-bottom: 20px; }
+    .progress-meta { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .progress-title { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--muted); }
+    .progress-frac  { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--accent); }
+    .progress-track {
+      height: 8px;
+      background: var(--bg2);
+      border: 2px solid var(--border2);
+      position: relative; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--accent); transition: width .4s ease; }
+    .progress-ticks { position: absolute; inset: 0; display: flex; pointer-events: none; }
+    .progress-tick { flex: 1; border-right: 1px solid var(--card); opacity: .5; }
+    .progress-tick:last-child { border: none; }
+
+    /* ── question card ── */
+    .q-card {
+      background: var(--card);
+      border: var(--pixel) solid var(--border2);
+      padding: 28px 24px 24px;
+      box-shadow: 4px 4px 0 var(--border);
+      animation: slideUp .25s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .q-label {
+      font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--accent);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .q-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .q-text { font-size: 17px; font-weight: 700; line-height: 1.65; margin-bottom: 22px; }
+
+    /* ── options ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-family: 'Noto Sans SC', sans-serif; font-size: 14px;
+      padding: 13px 16px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 2px 2px 0 var(--border);
+      transition: border-color .12s, background .12s, transform .1s, box-shadow .1s;
+    }
+    .opt:hover {
+      border-color: var(--accent2); background: #fff8f5;
+      transform: translateX(3px); box-shadow: 3px 3px 0 var(--accent2);
+    }
+    .opt.selected { border-color: var(--accent); background: #fff3ef; box-shadow: 3px 3px 0 var(--accent); }
+    .opt-key {
+      font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--accent);
+      background: #fff3ef; border: 2px solid var(--accent2);
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opt.selected .opt-key { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ── result page ── */
+    #result-page { display: none; animation: slideUp .4s ease; }
+    .result-badge { text-align: center; margin-bottom: 20px; }
+    .result-eyebrow { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--sub); letter-spacing: 3px; margin-bottom: 10px; }
+    .result-name { font-family: 'Press Start 2P', monospace; font-size: clamp(14px, 4vw, 22px); color: var(--accent); line-height: 1.6; }
+
+    .result-card {
+      background: var(--card);
+      border: var(--pixel) solid var(--border2);
+      padding: 24px;
+      box-shadow: 4px 4px 0 var(--border);
+    }
+    .result-body { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+
+    .avatar-col { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #resultAvatar { image-rendering: pixelated; width: 120px; height: 120px; }
+    .avatar-label { font-family: 'Press Start 2P', monospace; font-size: 6px; color: var(--sub); }
+
+    .info-col { flex: 1; min-width: 200px; }
+    .result-desc {
+      font-size: 14px; line-height: 1.85; color: var(--muted);
+      margin-bottom: 20px; padding-bottom: 20px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .stats { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .stat-row { display: flex; align-items: center; gap: 10px; }
+    .stat-label { font-family: 'Press Start 2P', monospace; font-size: 6px; color: var(--text); width: 56px; flex-shrink: 0; }
+    .stat-track { flex: 1; height: 9px; background: var(--bg2); border: 2px solid var(--border); overflow: hidden; }
+    .stat-fill { height: 100%; width: 0%; transition: width 1s cubic-bezier(.4,0,.2,1) .2s; }
+    .stat-num { font-family: 'Press Start 2P', monospace; font-size: 6px; color: var(--sub); width: 26px; text-align: right; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { font-family: 'Press Start 2P', monospace; font-size: 6px; padding: 5px 9px; border: 2px solid; }
+
+    .actions { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .btn-retry {
+      font-family: 'Press Start 2P', monospace; font-size: 9px;
+      padding: 16px; background: var(--accent); color: #fff;
+      border: var(--pixel) solid #d94f2a; cursor: pointer; letter-spacing: 1px;
+      box-shadow: 3px 3px 0 #d94f2a; transition: all .12s;
+    }
+    .btn-retry:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 3px 5px 0 #d94f2a; }
+    .btn-retry:active { transform: translateY(1px); box-shadow: 1px 1px 0 #d94f2a; }
+
+    .share-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-share {
+      font-family: 'Press Start 2P', monospace; font-size: 6px; padding: 10px 13px;
+      border: 2px solid var(--border2); background: var(--bg); color: var(--muted);
+      cursor: pointer; box-shadow: 2px 2px 0 var(--border); transition: all .12s;
+    }
+    .btn-share:hover { border-color: var(--accent2); color: var(--accent); background: #fff8f5; }
+
+    .divider { border: none; border-top: 2px dashed var(--border); margin: 28px 0; }
+    footer { text-align: center; padding: 20px 0 12px; font-family: 'Press Start 2P', monospace; font-size: 6px; color: var(--sub); }
+
+    @media (max-width: 480px) {
+      .q-text { font-size: 15px; }
+      .result-body { flex-direction: column; align-items: center; }
+      #resultAvatar { width: 96px; height: 96px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header class="site-header">
+    <div class="site-tag">✦ CAT QUIZ ✦</div>
+    <div class="site-title">你是哪种<span>小猫</span>？</div>
+    <div class="site-sub">8个问题 · 找到你的猫咪人格</div>
+  </header>
+
+  <div class="cat-parade" id="catParade"></div>
+
+  <!-- QUIZ -->
+  <div id="quiz-page">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-title">PROGRESS</span>
+        <span class="progress-frac" id="progressFrac">1 / 8</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-ticks" id="progressTicks"></div>
+        <div class="progress-fill" id="progressFill" style="width:12.5%"></div>
+      </div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-label" id="qLabel">Q.01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsDiv"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-page">
+    <div class="result-badge">
+      <div class="result-eyebrow">YOUR RESULT</div>
+      <div class="result-name" id="resultName"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-body">
+        <div class="avatar-col">
+          <canvas id="resultAvatar" width="32" height="32"></canvas>
+          <div class="avatar-label" id="avatarLabel"></div>
+        </div>
+        <div class="info-col">
+          <div class="result-desc" id="resultDesc"></div>
+          <div class="stats" id="statsDiv"></div>
+          <div class="tags" id="tagsDiv"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <div class="share-row">
+          <button class="btn-share" onclick="copyResult()">📋 复制结果</button>
+          <button class="btn-share" onclick="tweetResult()">🐦 分享到 Twitter</button>
+        </div>
+        <button class="btn-retry" onclick="restartQuiz()">▶ 再测一次</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+  <footer>🐱 catty.quiz · made with pixel love</footer>
+</div>
+
+<script>
+// ── PIXEL PALETTE ──────────────────────────────
+const P = {
+  '0': null,
+  '1': '#f2dcc2', '2': '#e8924a', '3': '#c0622a',
+  '4': '#222',    '5': '#fff',    '6': '#f9a8c0',
+  '7': '#888',    '8': '#bbb',    '9': '#f5d040',
+  'a': '#6ecf7a', 'b': '#74b8f5', 'c': '#c4b5fd',
+  'd': '#5a3a1a', 'e': '#f0c070', 'f': '#ff7043',
+};
+
+// ── SPRITES (16×16) ────────────────────────────
+const SP = {
+  orange: [
+    '0000022222200000','0000222222220000',
+    '0002262222622000','0022222222222200',
+    '002222929a222200','0022222622222200',
+    '0002233222332000','0002222222222000',
+    '0022222222222200','0022232232222200',
+    '0002222222222000','0002200000022000',
+    '0022330000033200','0002222222222000',
+    '0002000000002000','0000000000000000',
+  ],
+  cream: [
+    '0000011111100000','0001161111611000',
+    '0001111111111000','0011111111111100',
+    '001111929a111100','0011111611111100',
+    '0001111111111000','0001111111111000',
+    '0011111111111100','0011111111111100',
+    '0001111111111000','0001100000011000',
+    '0011110000111100','0001111111111000',
+    '0001000000001000','0000000000000000',
+  ],
+  black: [
+    '0000044444400000','0004464444644000',
+    '0004444444444000','0044444444444400',
+    '004444b9b4444400','0044444644444400',
+    '0004444444444000','0004444444444000',
+    '0044444444444400','0044444444444400',
+    '0004444444444000','0004400000044000',
+    '0044440000044400','0004444444444000',
+    '0004000000004000','0000000000000000',
+  ],
+  grey: [
+    '0000077777700000','0007767777677000',
+    '0007777777777000','0077777777777700',
+    '007777a9a7777700','0077777677777700',
+    '0007788777887000','0007777777777000',
+    '0077777777777700','0077787778777700',
+    '0007777777777000','0007700000077000',
+    '0077770000077700','0007777777777000',
+    '0007000000007000','0000000000000000',
+  ],
+  calico: [
+    '0000011121100000','0001161212611000',
+    '0001121212121000','0011112212121100',
+    '001112929a221100','0011116211121100',
+    '0001211212121000','0001112121211000',
+    '0011122211222100','0011221122211100',
+    '0001221211221000','0001200000021000',
+    '0011220000022100','0001212121221000',
+    '0001000000001000','0000000000000000',
+  ],
+  siamese: [
+    '0000011111100000','0001161111611000',
+    '0001155555511000','0011555555551100',
+    '001155b9b5551100','0011556655551100',
+    '0001155555551000','0001155555551000',
+    '0011555555551100','0011554545551100',
+    '0001155555551000','0001100000041000',
+    '0011440000044100','0001144444441000',
+    '0001000000001000','0000000000000000',
+  ],
+  golden: [
+    '0000022222200000','0002262222622000',
+    '0002222222222000','0022222222222200',
+    '002222929a222200','0022222622222200',
+    '0002222222222000','0002222222222000',
+    '0022222222222200','0022222222222200',
+    '0002222222222000','0002200000022000',
+    '0022220000022200','0002222222222000',
+    '0002000000002000','0000000000000000',
+  ],
+  purple: [
+    '0000000ccc000000','000006ccc6cc0000',
+    '00000ccccccc0000','0000cccccccc0000',
+    '000ccc9a9cccc000','000cccc6cccc0000',
+    '00cccccccccccc00','00cccccccccccc00',
+    '00cccccccccccc00','00cccc7c7ccccc00',
+    '000ccccccccc0000','000cc00000cc0000',
+    '00ccc0000ccc0000','000cccccccc00000',
+    '000c000000c00000','0000000000000000',
+  ],
+};
+
+const CAT_LABELS = {
+  orange:'橘猫', cream:'奶油猫', black:'黑猫', grey:'灰猫',
+  calico:'花猫', siamese:'暹罗', golden:'金猫', purple:'神秘猫',
+};
+
+function drawSprite(canvas, key, scale) {
+  const rows = SP[key]; if (!rows) return;
+  const sz = 16 * scale;
+  canvas.width = sz; canvas.height = sz;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, sz, sz);
+  ctx.imageSmoothingEnabled = false;
+  for (let r = 0; r < 16; r++)
+    for (let c = 0; c < 16; c++) {
+      const col = P[rows[r][c]]; if (!col) continue;
+      ctx.fillStyle = col;
+      ctx.fillRect(c * scale, r * scale, scale, scale);
+    }
+}
+
+// build parade
+const parade = document.getElementById('catParade');
+Object.keys(SP).forEach(key => {
+  const wrap = document.createElement('div'); wrap.className = 'parade-item';
+  const cv = document.createElement('canvas');
+  const nm = document.createElement('div'); nm.className = 'parade-name'; nm.textContent = CAT_LABELS[key];
+  wrap.appendChild(cv); wrap.appendChild(nm); parade.appendChild(wrap);
+  drawSprite(cv, key, 3);
+});
+
+// ── QUESTIONS ──────────────────────────────────
+const QS = [
+  { t:'🌙 周末你最喜欢怎么度过？', o:[
+    { t:'🛋️ 窝在沙发上睡觉，越长越好', s:{orange:3,grey:1} },
+    { t:'🔍 到处探索，发现新地方',       s:{black:2,calico:2} },
+    { t:'📚 安静地做自己喜欢的事',       s:{siamese:3,cream:1} },
+    { t:'🎉 和朋友们聚会、热热闹闹',     s:{golden:3,purple:1} },
+  ]},
+  { t:'😠 当你感到烦躁时，你会怎么做？', o:[
+    { t:'🙈 安静地躲进角落独处',         s:{siamese:3,grey:2} },
+    { t:'😤 直接表达出来，不憋着',       s:{black:3,orange:1} },
+    { t:'🛌 睡一觉什么都好了',           s:{orange:3,cream:2} },
+    { t:'🗣️ 找朋友倾诉、发发牢骚',      s:{golden:3,purple:2} },
+  ]},
+  { t:'🌟 朋友们怎么描述你？', o:[
+    { t:'🧲 有魅力，自带光环',           s:{black:2,purple:3} },
+    { t:'🤗 温暖、贴心、靠得住',         s:{cream:3,golden:2} },
+    { t:'🦊 聪明、善于观察',             s:{siamese:3,grey:2} },
+    { t:'☀️ 开朗活泼，活力四射',         s:{orange:2,calico:3} },
+  ]},
+  { t:'🏠 你理想中的家是什么样？', o:[
+    { t:'🌿 自然风、木质感、有绿植',     s:{cream:2,calico:3} },
+    { t:'🖤 极简风、冷静、现代感',       s:{black:3,siamese:2} },
+    { t:'✨ 温馨可爱、色彩明亮',         s:{golden:2,orange:3} },
+    { t:'🔮 有独特个性、与众不同',       s:{purple:3,grey:1} },
+  ]},
+  { t:'🌙 深夜，你最有可能在做什么？', o:[
+    { t:'💤 早早睡着了',                 s:{cream:3,grey:1} },
+    { t:'📱 刷手机停不下来',             s:{orange:2,calico:2} },
+    { t:'🎮 一个人打游戏或看剧',         s:{black:3,siamese:2} },
+    { t:'✍️ 写日记或者思考人生',         s:{purple:3,grey:2} },
+  ]},
+  { t:'🐾 陌生人来家里，你第一反应是？', o:[
+    { t:'🙅 立刻躲起来，远远观察',       s:{siamese:3,black:2} },
+    { t:'😎 淡定，继续做自己的事',       s:{grey:3,cream:1} },
+    { t:'🏃 第一时间跑过去打招呼',       s:{golden:3,orange:2} },
+    { t:'🔎 偷偷观察，觉得OK再靠近',     s:{calico:3,purple:2} },
+  ]},
+  { t:'🍣 你对吃饭这件事的态度是？', o:[
+    { t:'🍱 精致讲究，要有仪式感',       s:{siamese:3,cream:2} },
+    { t:'🍔 吃饱就好，不挑剔',           s:{orange:2,grey:2} },
+    { t:'🌿 健康均衡，认真对待',         s:{golden:3,calico:1} },
+    { t:'🎲 今天想吃什么就吃什么',       s:{black:2,calico:2} },
+  ]},
+  { t:'🎵 你的日常配乐是？', o:[
+    { t:'🎹 古典 / lo-fi，安静沉浸',     s:{siamese:3,grey:2} },
+    { t:'🎸 摇滚 / 电子，能量拉满',     s:{black:3,orange:2} },
+    { t:'🎀 治愈系、轻柔小曲',           s:{cream:3,golden:2} },
+    { t:'🌈 随机播放，什么都听',         s:{calico:3,purple:1} },
+  ]},
+];
+
+// ── RESULTS ────────────────────────────────────
+const RS = {
+  orange:  { name:'🍊 橘猫',  en:'Orange Tabby', sp:'orange',  ac:'#e8924a',
+    desc:'你是热情洋溢的橘猫！对食物有着无比的热爱，睡觉是你的第二天赋。天生乐观，走到哪里都把快乐带给身边的人。偶尔懒一点，但谁能抵抗那份真诚的热情呢？',
+    stats:[{l:'贪吃值',v:95,c:'#e8924a'},{l:'慵懒值',v:87,c:'#f5d040'},{l:'治愈值',v:88,c:'#6ecf7a'},{l:'社交值',v:75,c:'#74b8f5'}],
+    tags:[{t:'美食家',c:'#e8924a'},{t:'阳光',c:'#f5d040'},{t:'慵懒',c:'#fdba74'}] },
+  black:   { name:'🖤 黑猫',  en:'Black Cat',    sp:'black',   ac:'#444',
+    desc:'神秘而优雅的你，如黑夜一样深邃。做事果断直接，拥有强烈的个人魅力。对喜欢的人全力守护，对陌生人保持恰到好处的距离感。',
+    stats:[{l:'神秘值',v:96,c:'#666'},{l:'独立值',v:91,c:'#555'},{l:'魅力值',v:85,c:'#999'},{l:'警觉值',v:82,c:'#74b8f5'}],
+    tags:[{t:'神秘',c:'#555'},{t:'独立',c:'#888'},{t:'果断',c:'#aaa'}] },
+  cream:   { name:'🤍 奶油猫',en:'Cream Cat',    sp:'cream',   ac:'#c0844a',
+    desc:'温柔细腻的你，如阳光下的奶油色，散发着温暖的光芒。你善解人意，默默关注身边人的感受。对生活充满仪式感，喜欢把每件小事都做得精致美好。',
+    stats:[{l:'温柔值',v:95,c:'#f9a8c0'},{l:'细腻值',v:88,c:'#f5d040'},{l:'贴心值',v:92,c:'#6ecf7a'},{l:'优雅值',v:84,c:'#c4b5fd'}],
+    tags:[{t:'温柔',c:'#f9a8c0'},{t:'仪式感',c:'#f5d040'},{t:'暖心',c:'#e8924a'}] },
+  grey:    { name:'🩶 灰猫',  en:'Grey Cat',     sp:'grey',    ac:'#777',
+    desc:'淡定从容的你，是最稳重的存在。不轻易表达情绪，却用行动传递深厚的情感。具有敏锐的观察力，总能一眼看穿本质。平静如水的外表下，藏着一颗睿智的心。',
+    stats:[{l:'冷静值',v:94,c:'#888'},{l:'睿智值',v:90,c:'#74b8f5'},{l:'独立值',v:87,c:'#aaa'},{l:'神秘值',v:74,c:'#c4b5fd'}],
+    tags:[{t:'淡定',c:'#777'},{t:'睿智',c:'#74b8f5'},{t:'低调',c:'#aaa'}] },
+  calico:  { name:'🌈 花猫',  en:'Calico Cat',   sp:'calico',  ac:'#e57e6a',
+    desc:'多彩斑斓的你，就像花猫的毛色一样充满惊喜！好奇心旺盛，随机应变，每天都有新想法。对一切新鲜事物充满热情，是人群中天然的焦点。',
+    stats:[{l:'好奇值',v:93,c:'#e57e6a'},{l:'活力值',v:88,c:'#e8924a'},{l:'创意值',v:91,c:'#f5d040'},{l:'亲切值',v:82,c:'#6ecf7a'}],
+    tags:[{t:'多彩',c:'#e57e6a'},{t:'好奇',c:'#e8924a'},{t:'活力',c:'#6ecf7a'}] },
+  siamese: { name:'👑 暹罗猫',en:'Siamese Cat',  sp:'siamese', ac:'#5a9abf',
+    desc:'高冷优雅的你，自带皇室气质。对事物有极高的品味和要求，不轻易妥协。聪明而敏感，能感知别人感知不到的细节。虽然表面淡然，但对认定的人会付出一切。',
+    stats:[{l:'优雅值',v:97,c:'#74b8f5'},{l:'聪慧值',v:92,c:'#5a9abf'},{l:'高冷值',v:89,c:'#aaa'},{l:'敏感值',v:85,c:'#f9a8c0'}],
+    tags:[{t:'优雅',c:'#74b8f5'},{t:'高冷',c:'#5a9abf'},{t:'品味',c:'#aaa'}] },
+  golden:  { name:'☀️ 金猫', en:'Golden Cat',   sp:'golden',  ac:'#c89030',
+    desc:'阳光灿烂的你，走到哪里都是暖心的存在！天生有感召力，朋友们都喜欢围绕在你身边。热情慷慨，重视情感联结，是大家公认的"粘合剂"。',
+    stats:[{l:'阳光值',v:96,c:'#f5d040'},{l:'热情值',v:93,c:'#e8924a'},{l:'贴心值',v:88,c:'#6ecf7a'},{l:'魅力值',v:85,c:'#f9a8c0'}],
+    tags:[{t:'阳光',c:'#f5d040'},{t:'热情',c:'#e8924a'},{t:'暖心',c:'#f9a8c0'}] },
+  purple:  { name:'🔮 神秘猫',en:'Mystic Cat',   sp:'purple',  ac:'#9b72cc',
+    desc:'充满哲思与神秘感的独特存在。喜欢在深夜思考宇宙与人生，拥有丰富的内心世界。情感深沉而真实，对艺术与美有天生的感受力。和你相处，总能发现新的惊喜。',
+    stats:[{l:'神秘值',v:97,c:'#c4b5fd'},{l:'感性值',v:90,c:'#f9a8c0'},{l:'创意值',v:88,c:'#9b72cc'},{l:'深刻值',v:93,c:'#74b8f5'}],
+    tags:[{t:'神秘',c:'#c4b5fd'},{t:'哲思',c:'#9b72cc'},{t:'艺术',c:'#f9a8c0'}] },
+};
+
+// ── STATE ──────────────────────────────────────
+let cur = 0;
+const scores = {};
+Object.keys(RS).forEach(k => scores[k] = 0);
+
+function renderQ() {
+  const q = QS[cur];
+  document.getElementById('qLabel').textContent = 'Q.' + String(cur + 1).padStart(2, '0');
+  document.getElementById('qText').textContent = q.t;
+  document.getElementById('progressFrac').textContent = (cur + 1) + ' / ' + QS.length;
+  document.getElementById('progressFill').style.width = ((cur + 1) / QS.length * 100) + '%';
+
+  const ticks = document.getElementById('progressTicks'); ticks.innerHTML = '';
+  for (let i = 0; i < QS.length; i++) {
+    const t = document.createElement('div'); t.className = 'progress-tick'; ticks.appendChild(t);
+  }
+
+  const div = document.getElementById('optionsDiv'); div.innerHTML = '';
+  ['A','B','C','D'].forEach((key, i) => {
+    const btn = document.createElement('button'); btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-key">${key}</span><span>${q.o[i].t}</span>`;
+    btn.onclick = () => pick(q.o[i].s, btn);
+    div.appendChild(btn);
+  });
+
+  const card = document.getElementById('qCard');
+  card.style.animation = 'none';
+  requestAnimationFrame(() => card.style.animation = '');
+}
+
+function pick(s, btn) {
+  document.querySelectorAll('.opt').forEach(b => { b.classList.remove('selected'); b.style.pointerEvents = 'none'; });
+  btn.classList.add('selected');
+  Object.entries(s).forEach(([k, v]) => scores[k] = (scores[k] || 0) + v);
+  setTimeout(() => { cur++; cur < QS.length ? renderQ() : showResult(); }, 320);
+}
+
+function showResult() {
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const r = RS[best];
+  document.getElementById('quiz-page').style.display = 'none';
+  document.getElementById('result-page').style.display = 'block';
+
+  document.getElementById('resultName').textContent = r.name;
+  drawSprite(document.getElementById('resultAvatar'), r.sp, 8);
+  document.getElementById('avatarLabel').textContent = r.en;
+  document.getElementById('resultDesc').textContent = r.desc;
+
+  const sd = document.getElementById('statsDiv'); sd.innerHTML = '';
+  r.stats.forEach(s => {
+    const row = document.createElement('div'); row.className = 'stat-row';
+    row.innerHTML = `<div class="stat-label">${s.l}</div><div class="stat-track"><div class="stat-fill" style="background:${s.c}" data-v="${s.v}"></div></div><div class="stat-num">${s.v}</div>`;
+    sd.appendChild(row);
+  });
+  requestAnimationFrame(() => document.querySelectorAll('.stat-fill').forEach(el => el.style.width = el.dataset.v + '%'));
+
+  const td = document.getElementById('tagsDiv'); td.innerHTML = '';
+  r.tags.forEach(t => {
+    const tag = document.createElement('div'); tag.className = 'tag';
+    tag.style.borderColor = t.c; tag.style.color = t.c; tag.textContent = t.t; td.appendChild(tag);
+  });
+}
+
+function restartQuiz() {
+  cur = 0; Object.keys(scores).forEach(k => scores[k] = 0);
+  document.getElementById('result-page').style.display = 'none';
+  document.getElementById('quiz-page').style.display = 'block';
+  renderQ();
+}
+
+function copyResult() {
+  const n = document.getElementById('resultName').textContent;
+  const d = document.getElementById('resultDesc').textContent;
+  navigator.clipboard.writeText(`我做了猫咪性格测试，结果是 ${n}！\n${d}\n来测测你是哪种小猫 🐱`).then(() => alert('已复制！'));
+}
+function tweetResult() {
+  const n = document.getElementById('resultName').textContent;
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(`我是 ${n}！快来测你是哪种小猫 🐱`), '_blank');
+}
+
+renderQ();
+</script>
+</body>
+</html>
